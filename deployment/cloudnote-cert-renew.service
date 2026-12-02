@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew CloudNote HTTPS certificates
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/cloudnote/current/deployment/renew-certificate.sh

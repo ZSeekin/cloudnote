@@ -1,0 +1,24 @@
+[Unit]
+Description=CloudNote collaborative documents
+After=network.target topic-collab.service
+Wants=topic-collab.service
+
+[Service]
+Type=simple
+User=cloudnote
+Group=cloudnote
+WorkingDirectory=/opt/cloudnote/current
+EnvironmentFile=/etc/cloudnote.env
+ExecStart=/usr/bin/node /opt/cloudnote/current/server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cloudnote
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
