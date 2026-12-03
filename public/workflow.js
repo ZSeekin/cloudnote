@@ -85,6 +85,20 @@
       </ol>
     </details>`;
   $('.page').insertBefore(draftCheck,$('#editor'));
+  var writingReminder=document.createElement('aside');
+  writingReminder.id='wfWritingReminder';writingReminder.hidden=true;
+  writingReminder.setAttribute('aria-label','常驻写作提醒');
+  $('.content-row').appendChild(writingReminder);
+  function renderWritingReminder(enabled){
+    writingReminder.hidden=!enabled;
+    if(!enabled)return;
+    var st=stage();if(writingReminder.dataset.stage===st)return;
+    writingReminder.dataset.stage=st;
+    var source=st==='outline'?brief:draftCheck;
+    var items=Array.from(source.querySelectorAll('.wf-outline-rules li strong'));
+    writingReminder.innerHTML='<span class="wf-eyebrow">写作时随时对照</span><h2>'+(st==='outline'?'大纲写作提醒':'初稿写作提醒')+'</h2><ol>'+items.map(function(item){return '<li>'+E(item.textContent)+'</li>';}).join('')+'<p>完整说明见正文前的写作要求。</p>';
+  }
+
   var panel=document.createElement('aside');panel.id='wfResearch';panel.setAttribute('aria-label','调研参考');panel.innerHTML=`
     <div class="wf-panel-head"><div><span class="wf-eyebrow">文章资料</span><h2>调研参考</h2></div><button type="button" class="wf-icon" id="wfCloseResearch" aria-label="关闭调研面板">×</button></div>
     <div class="wf-proof-summary" id="wfProofSummary" aria-label="各类调研进度"></div>
@@ -127,6 +141,7 @@
     document.body.classList.toggle('wf-outline-mode',enabled&&stage()==='outline');
     document.body.classList.toggle('wf-enabled',enabled);bar.hidden=!enabled;brief.hidden=!enabled||stage()!=='outline';titleBasis.hidden=!enabled||stage()!=='draft';
     draftCheck.hidden=!enabled||stage()!=='draft';
+    renderWritingReminder(enabled);
     if(!enabled){document.body.classList.remove('wf-research-open');return;}
     if(loadedId!==a.id){loadedId=a.id;filter='product';$('#wfResearchDetails').open=true;document.body.classList.remove('wf-research-open');}
     var st=stage();
