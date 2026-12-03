@@ -127,3 +127,8 @@ systemctl list-timers cloudnote-cert-renew.timer
 ## v1.1.0 — 2026-12-03
 
 启用统一发布编号。发布目录 `/opt/cloudnote/releases/v1.1.0`，Git 标签 `v1.1.0`，侧栏底部显示当前版本；`/version.json` 可查询。后续每次上线增加版本并更新 CHANGELOG.md，发布流程见 README。
+
+
+## v1.1.1 — 2026-12-03
+
+修改主题输入提示，使用本地临时文章，首次填写内容时创建并保存。未编辑空文章不写入数据库或侧栏列表。发布目录 `/opt/cloudnote/releases/v1.1.1`。四项本地保存逻辑验证通过。

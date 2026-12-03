@@ -850,9 +850,28 @@
     else d.title = titleInput.textContent.trim() || '无标题文档';
     d.updated = Date.now();
   }
+  function newLocalDoc() {
+    return {id:'local-'+uid(),_local:true,title:'无标题文章',html:'',rev:0,updated:Date.now(),ownerId:me.id,canEdit:true,isOwner:true,shareMode:'off',workflow:{stage:'outline',topic:'',titleCandidates:[],audience:'',problem:'',outlineHtml:'',references:[],researchNotes:{product:'',competitor:'',capability:''},titleReason:'',titleEvidenceIds:[],alternatives:[],canManage:true,canWrite:true}};
+  }
+  function hasArticleContent(d) {
+    var w=d.workflow||{}, box=document.createElement('div');
+    box.innerHTML=(d.html||'')+(w.outlineHtml||'');
+    return !!(box.textContent.replace(/[\s\u200b\u00a0]/g,'')||box.querySelector('img,video,audio,iframe,table,hr')||
+      [w.topic,w.audience,w.problem,w.titleReason].some(function(v){return String(v||'').trim();})||
+      (w.titleCandidates||[]).some(function(v){return v.trim();})||(w.references||[]).length||
+      Object.keys(w.researchNotes||{}).some(function(k){return String(w.researchNotes[k]||'').trim();}));
+  }
+  function ensureDocCreated(d) {
+    if(!d._local)return Promise.resolve();
+    if(!d._createPromise)d._createPromise=api('POST','/api/docs',{title:d.title,html:''}).then(function(created){
+      var oldId=d.id;d.id=created.id;d.rev=created.rev||0;d._local=false;
+      if(store.activeId===oldId)store.activeId=d.id;
+    }).finally(function(){d._createPromise=null;});
+    return d._createPromise;
+  }
   function persist(docArg) {
     var d = docArg || activeDoc();
-    if (!d) { setStatus('saved'); return Promise.resolve(true); }
+    if (!d || d._local&&!hasArticleContent(d)) { if(d&&d.id===store.activeId)dirty=false; setStatus('saved'); return Promise.resolve(true); }
     if (d._savePromise) return d._savePromise.then(function (ok) {
       if (ok && d._savedEdit !== (d._editVersion || 0)) return persist(d);
       return ok;
@@ -861,7 +880,7 @@
     setStatus('saving');
     var payload = { title:d.title, html:d.html, baseRev:d.rev || 0 };
     if (d.workflow) { payload.workflow=JSON.parse(JSON.stringify(d.workflow)); payload.scope=articleStage(d); }
-    d._savePromise=api('PUT','/api/docs/'+d.id,payload).then(function (res) {
+    d._savePromise=ensureDocCreated(d).then(function(){payload.baseRev=d.rev||0;return api('PUT','/api/docs/'+d.id,payload);}).then(function (res) {
       d.rev=res.rev;d.updated=res.updated||d.updated;d._savedEdit=version;
       if(res.workflow){
         if(version===(d._editVersion||0))d.workflow=res.workflow;
@@ -907,7 +926,7 @@
     $('.doc-list-note').textContent = sideTab === 'viewed' ? '最近访问' : '作者工作区';
     if (sideTab === 'viewed') { renderViewedList(); return; }
     listEl.innerHTML = '';
-    var docs = store.docs.slice().sort(function (a, b) { return b.updated - a.updated; });
+    var docs = store.docs.filter(function(d){return !d._local;}).sort(function (a, b) { return b.updated - a.updated; });
     if (sideTab === 'mine') {
       if (!me) {
         listEl.innerHTML = '<div class="list-hint">登录后<br>这里会显示你写的文档</div>';
@@ -977,7 +996,7 @@
     });
   }
   function recordView() {
-    if (!store.activeId) return;
+    if (!store.activeId || activeDoc()._local) return;
     api('POST', '/api/docs/' + store.activeId + '/view', { anonKey: user.id }).catch(function () {});
   }
   function openDoc(id) {
@@ -1004,24 +1023,15 @@
   }
   $('#btnNew').addEventListener('click', function () {
     if (!me) { toast('登录后才能创建文档'); openLoginModal(); return; }
-    api('POST', '/api/docs', { title: '无标题文章', html: '' }).then(function (d) {
-      var old = activeDoc();
-      if (old && dirty) { saveCurrent(); persist(old); }
-      d.shareMode = d.share_mode || 'off';
-      d.ownerId = d.owner_id || '';
-      store.docs.push(d);
-      store.activeId = d.id;
-      dirty = false;
-      editor.innerHTML = ''; titleInput.textContent = '无标题文章';
-      renderList(); updateWordCount(); setStatus('saved');
-      closeNav(); collapsePanel(); comments = []; renderComments();
-      updateTopTitle(); buildToc();
-      applyDocPerm();
-      wrap.scrollTop = 0;
-      editor.focus({ preventScroll: true });
-    }).catch(function (e) {
-      if (e && e.status === 401) { toast('登录后才能创建文档'); openLoginModal(); }
-      else toast('新建失败，请检查网络');
+    var old=activeDoc();
+    clearTimeout(saveTimer);
+    var ready=old&&dirty?(saveCurrent(),persist(old)):Promise.resolve(true);
+    ready.then(function(ok){
+      if(!ok)return;
+      store.docs=store.docs.filter(function(d){return !d._local;});
+      var d=newLocalDoc();store.docs.push(d);store.activeId=d.id;
+      comments=[];fillDocView(d);renderComments();closeNav();collapsePanel();wrap.scrollTop=0;
+      document.querySelector('#wfTopic').focus();
     });
   });
   function deleteDoc(id) {
@@ -1032,12 +1042,8 @@
       if (idx < 0) return;
       store.docs.splice(idx, 1);
       if (!store.docs.length) {
-        return api('POST', '/api/docs', { title: '无标题文章', html: '' }).then(function (d) {
-          d.shareMode = d.share_mode || 'off';
-          store.docs.push(d); store.activeId = d.id;
-          editor.innerHTML = ''; titleInput.textContent = '无标题文章';
-          renderList(); updateWordCount();
-        });
+        var blank=newLocalDoc();store.docs.push(blank);store.activeId=blank.id;fillDocView(blank);
+        return;
       }
       if (store.activeId === id) {
         store.activeId = store.docs[0].id;
@@ -1673,7 +1679,7 @@
   });
 
   function loadComments() {
-    if (!store.activeId) return Promise.resolve();
+    if (!store.activeId || activeDoc()._local) return Promise.resolve();
     var commentDoc=store.activeId,commentScope=articleStage(activeDoc());
     return api('GET', '/api/docs/' + commentDoc + '/comments?scope='+commentScope).then(function (cs) {
       if(store.activeId!==commentDoc||articleStage(activeDoc())!==commentScope)return;
@@ -1775,6 +1781,7 @@
   var shareModal = $('#shareModal');
   $('#btnShare').addEventListener('click', function () {
     var d = activeDoc(); if (!d) return;
+    if(d._local){toast('请先填写文章主题或内容');return;}
     $('#shareUrl').value = location.origin + '/share/' + d.id+'?stage='+articleStage(d);
     $('#shareError').textContent='';
     if(window.CloudnoteWorkflow)CloudnoteEditor.sharingSummary(CloudnoteWorkflow.proofSummary());
@@ -2042,6 +2049,7 @@
   function collabTick() {
     var d = activeDoc();
     if (!d) return;
+    if(d._local)return;
     api('GET', '/api/docs/' + d.id + '/meta').then(function (m) {
       if (m.can_edit !== undefined && !!m.can_edit !== (d.canEdit !== false)) {
         d.canEdit = !!m.can_edit; // 作者中途改了分享设置，实时切换只读/可编辑
@@ -2091,7 +2099,7 @@
     }
   }
   function presenceTick() {
-    if (!store.activeId) return;
+    if (!store.activeId || activeDoc()._local) return;
     api('POST', '/api/docs/' + store.activeId + '/presence',
       { userId: user.id, name: user.name, color: user.color })
       .then(function (r) { renderAvatars(r.others || []); })
@@ -2451,9 +2459,7 @@
       api('GET', '/api/docs').then(function (docs) {
         store.docs = docs || [];
         if (!store.docs.length) {
-          return api('POST', '/api/docs', { title: '我的第一篇文章', html: '' }).then(function (d) {
-            store.docs.push(d);
-          });
+          store.docs.push(newLocalDoc());
         }
       }).then(function () {
         var chain = Promise.resolve();
@@ -2486,7 +2492,7 @@
 
   window.CloudnoteEditor={
     doc:activeDoc,stage:function(){return articleStage(activeDoc());},me:function(){return me;},api:api,toast:toast,esc:esc,
-    change:scheduleSave,flush:function(){clearTimeout(saveTimer);return dirty?persist():Promise.resolve(true);},
+    change:scheduleSave,ensureSaved:function(){var d=activeDoc();return ensureDocCreated(d);},flush:function(){clearTimeout(saveTimer);return dirty?persist():Promise.resolve(true);},
     switchStage:function(stage){var d=activeDoc();if(!d||!d.workflow)return Promise.resolve();return this.flush().then(function(ok){if(!ok)throw new Error('请先处理保存失败');d.uiStage=stage;editor.innerHTML=articleBody(d);savedRange=null;collapsePanel();applyDocPerm();updateWordCount();buildToc();loadComments();});},
     refresh:function(full){var d=activeDoc();if(!d||d.id!==full.id)return;Object.assign(d,full);d.uiStage=full.workflow.stage;dirty=false;fillDocView(d);},
     permissions:applyDocPerm,open:openDocById,
