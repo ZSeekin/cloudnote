@@ -114,6 +114,12 @@ lite-doc-app/
 
 ## 六、部署
 
+### 发布版本
+
+每次上线必须使用新的 `v主版本.功能版本.修复版本`，并更新 `CHANGELOG.md`。新增功能增加功能版本，问题修复或样式文案调整增加修复版本，不兼容变更增加主版本。当前版本在侧栏底部显示，也可通过 `/version.json` 查询。
+
+提交本次代码和发布记录后，运行 `npm version patch`（或 `minor` / `major`）。命令会更新 package 与 lockfile、页面版本和资源缓存版本，自动提交并创建 `vX.Y.Z` 标签。随后运行 `git push origin main --follow-tags`，按此标签部署到 `/opt/cloudnote/releases/vX.Y.Z`，上线后核对 `/version.json`。不要覆盖或重复使用已发布的版本号。
+
 任意支持单端口 HTTP 服务的平台均可部署（PaaS / 容器 / 云主机）：
 
 - 服务监听 `PORT` 环境变量，`HOST` 可限制监听地址；生产使用 `127.0.0.1`

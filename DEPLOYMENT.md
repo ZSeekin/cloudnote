@@ -122,3 +122,8 @@ systemctl list-timers cloudnote-cert-renew.timer
 ## 2026-12-02 初稿写完后检查
 
 初稿正文下方增加六条写后检查，默认展开、可收起。静态资源版本为 `20261202-draft-check`，语法检查及公网文件一致性验证通过。上线前备份：`/var/backups/cloudnote/before-draft-check-20261202-174838`。
+
+
+## v1.1.0 — 2026-12-03
+
+启用统一发布编号。发布目录 `/opt/cloudnote/releases/v1.1.0`，Git 标签 `v1.1.0`，侧栏底部显示当前版本；`/version.json` 可查询。后续每次上线增加版本并更新 CHANGELOG.md，发布流程见 README。
