@@ -46,7 +46,7 @@
     </details>`;
   $('.page').insertBefore(brief,$('#editor'));
   var titleBasis=document.createElement('section');titleBasis.id='wfTitleBasis';titleBasis.innerHTML=`
-    <details id="wfTitleDetails">
+    <details id="wfTitleDetails" open>
       <summary><span>标题调研</span><span class="wf-light-text" id="wfTitleSummary">结合受众与参考，找到标题切入点</span></summary>
       <div class="wf-title-context"><div><span>这篇写给谁</span><p id="wfTitleAudience"></p></div></div>
       <details class="wf-title-standards" open>
@@ -73,9 +73,10 @@
   $('.page').insertBefore(titleBasis,$('#editor'));
   var draftCheck=document.createElement('section');draftCheck.id='wfDraftCheck';draftCheck.hidden=true;draftCheck.innerHTML=`
     <details class="wf-outline-rules" open>
-      <summary>写完后检查</summary>
+      <summary>初稿写作提醒</summary>
+      <p class="wf-field-help">动笔前先想清楚这六点，写作时随时对照，完成后再检查一遍。</p>
       <ol>
-        <li><strong>换成小白、路人的视角重读</strong><p>这篇文章逻辑顺畅吗？一个不了解背景、第一次接触这个话题的人，能不能看懂并跟上你的思路？</p></li>
+        <li><strong>让小白、路人也能顺着读下去</strong><p>这篇文章逻辑顺畅吗？一个不了解背景、第一次接触这个话题的人，能不能看懂并跟上你的思路？</p></li>
         <li><strong>开头能不能迅速抓住读者</strong><p>读者看完开头，会有兴趣继续读下去吗？能不能很快抓住你想吸引的用户？</p></li>
         <li><strong>开头是否接住了标题带来的预期</strong><p>读者从信息流里的大量文章中，被你的标题吸引进来后，开头能达到他的预期吗？能吸引他继续往下看吗？</p></li>
         <li><strong>标题与正文是否面向同一群人</strong><p>标题想吸引的用户群体，和文章主题真正面向的人群是否一致？</p></li>
@@ -83,7 +84,7 @@
         <li><strong>有没有让人想回应的互动点</strong><p>有没有互动的钩子，让读者看完后想留言、回应，或分享自己的经验？</p></li>
       </ol>
     </details>`;
-  $('.page').insertBefore(draftCheck,$('#editor').nextSibling);
+  $('.page').insertBefore(draftCheck,$('#editor'));
   var panel=document.createElement('aside');panel.id='wfResearch';panel.setAttribute('aria-label','调研参考');panel.innerHTML=`
     <div class="wf-panel-head"><div><span class="wf-eyebrow">文章资料</span><h2>调研参考</h2></div><button type="button" class="wf-icon" id="wfCloseResearch" aria-label="关闭调研面板">×</button></div>
     <div class="wf-proof-summary" id="wfProofSummary" aria-label="各类调研进度"></div>

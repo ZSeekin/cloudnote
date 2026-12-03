@@ -132,3 +132,8 @@ systemctl list-timers cloudnote-cert-renew.timer
 ## v1.1.1 — 2026-12-03
 
 修改主题输入提示，使用本地临时文章，首次填写内容时创建并保存。未编辑空文章不写入数据库或侧栏列表。发布目录 `/opt/cloudnote/releases/v1.1.1`。四项本地保存逻辑验证通过。
+
+
+## v1.1.2 — 2026-12-03
+
+标题调研默认展开；六条写作要求移到初稿正文前，名称改为「初稿写作提醒」。发布目录 `/opt/cloudnote/releases/v1.1.2`。
