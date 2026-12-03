@@ -95,8 +95,8 @@
     var st=stage();if(writingReminder.dataset.stage===st)return;
     writingReminder.dataset.stage=st;
     var source=st==='outline'?brief:draftCheck;
-    var items=Array.from(source.querySelectorAll('.wf-outline-rules li strong'));
-    writingReminder.innerHTML='<span class="wf-eyebrow">写作时随时对照</span><h2>'+(st==='outline'?'大纲写作提醒':'初稿写作提醒')+'</h2><ol>'+items.map(function(item){return '<li>'+E(item.textContent)+'</li>';}).join('')+'<p>完整说明见正文前的写作要求。</p>';
+    var items=Array.from(source.querySelectorAll('.wf-outline-rules li'));
+    writingReminder.innerHTML='<span class="wf-eyebrow">写作时随时对照</span><h2>'+(st==='outline'?'大纲写作提醒':'初稿写作提醒')+'</h2><ol>'+items.map(function(item){return '<li><strong>'+E($('strong',item).textContent)+'</strong><p>'+E($('p',item).textContent)+'</p></li>';}).join('')+'</ol>';
   }
 
   var panel=document.createElement('aside');panel.id='wfResearch';panel.setAttribute('aria-label','调研参考');panel.innerHTML=`

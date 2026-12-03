@@ -50,15 +50,17 @@
 
 /* Always expanded, outside the scrolling article. */
 #wfWritingReminder[hidden]{display:none!important}
-#wfWritingReminder{box-sizing:border-box;width:244px;flex:0 0 244px;padding:28px 22px;background:#f3f6ef;border-left:1px solid #e1e7dc;overflow-y:auto;overscroll-behavior:contain;color:#435a4a}
+#wfWritingReminder{box-sizing:border-box;width:360px;flex:0 0 360px;padding:28px 22px;background:#f3f6ef;border-left:1px solid #e1e7dc;overflow-y:auto;overscroll-behavior:contain;color:#435a4a}
 #wfWritingReminder h2{font-size:17px;line-height:1.5;margin:8px 0 24px;color:#253b2c;font-weight:600}
 #wfWritingReminder ol{list-style:none;counter-reset:reminder;margin:0;padding:0}
 #wfWritingReminder li{counter-increment:reminder;position:relative;padding:0 0 20px 29px;font-size:13px;line-height:1.8;font-weight:500;overflow-wrap:anywhere}
+#wfWritingReminder li strong{display:block;font-size:13px;line-height:1.8;font-weight:600}
+#wfWritingReminder li p{margin:6px 0 0;color:#748471;font-size:12px;line-height:1.9;font-weight:400}
 #wfWritingReminder li:before{content:counter(reminder);position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:6px;background:#e2ece1;color:#286c5b;font-size:11px;line-height:19px;text-align:center}
 #wfWritingReminder>p{margin:4px 0 0;padding-top:18px;border-top:1px solid #e0e7da;color:#82907e;font-size:11px;line-height:1.9}
 .wf-enabled .content-row{position:relative}
 @media(min-width:1051px){
- .wf-enabled #commentPanel,.wf-enabled.wf-research-open.panel-collapsed .content-row>#wfResearch{position:absolute;right:244px;top:0;bottom:0;z-index:40;box-shadow:-8px 0 30px #25332c12}
+ .wf-enabled #commentPanel,.wf-enabled.wf-research-open.panel-collapsed .content-row>#wfResearch{position:absolute;right:360px;top:0;bottom:0;z-index:40;box-shadow:-8px 0 30px #25332c12}
 }
 @media(max-width:1050px){
  .wf-enabled .content-row{flex-direction:column}
@@ -68,7 +70,11 @@
  #wfWritingReminder h2{font-size:13px;margin:0 0 9px}
  #wfWritingReminder ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:7px}
  #wfWritingReminder li{font-size:11px;line-height:1.6;padding:0 0 0 24px}
+ #wfWritingReminder li strong{font-size:12px}
+ #wfWritingReminder li p{font-size:11px;line-height:1.8}
  #wfWritingReminder li:before{width:16px;height:16px;line-height:16px;font-size:10px;top:0}
  .wf-enabled #commentPanel{position:fixed;right:0;top:122px;bottom:180px;width:min(340px,90vw);z-index:45}
  .wf-enabled.wf-research-open.panel-collapsed .content-row>#wfResearch{bottom:180px}
 }
+
+@media(max-width:600px){#wfWritingReminder ol{grid-template-columns:1fr;row-gap:12px}}
